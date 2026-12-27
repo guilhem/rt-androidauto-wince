@@ -1,0 +1,15 @@
+LIBRARY COREDLL.dll
+EXPORTS
+    AllocPhysMem
+    FreePhysMem
+    Sleep
+    GetTickCount
+    SetLastError
+    InitializeCriticalSection
+    DeleteCriticalSection
+    EnterCriticalSection
+    LeaveCriticalSection
+    memcpy
+    memcmp
+    memset
+    strlen

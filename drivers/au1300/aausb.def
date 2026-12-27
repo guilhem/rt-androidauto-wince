@@ -1,0 +1,10 @@
+LIBRARY aausb
+EXPORTS
+    AAU_Init
+    AAU_Deinit
+    AAU_Open
+    AAU_Close
+    AAU_Read
+    AAU_Write
+    AAU_Seek
+    AAU_IOControl
