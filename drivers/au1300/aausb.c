@@ -134,7 +134,7 @@ static int transfer(int in, uint8_t *buf, size_t size, uint32_t timeout)
     int n = ehci_bulk(&host, in, buf, size, timeout);
     if (n >= 0)
         return n;
-    if (ehci_unplugged(&host)) {
+    if (!host.stop && ehci_unplugged(&host)) {
         connected = 0;
         return RTAA_EDETACHED;
     }

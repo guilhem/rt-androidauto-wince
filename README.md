@@ -61,7 +61,7 @@ owns the handle. On failure the caller still owns it. If receiver creation
 fails after opening, cancel and close the transport yourself.
 
 The library does not install a driver or supply entropy, a UTC clock or a
-complete runtime for TLS. See the [core TLS requirements](https://github.com/guilhem/rt-androidauto/blob/429c3969c399aaed91ff4b79f786f1b3b55c1bde/docs/tls-backends.md).
+complete runtime for TLS. See the [core TLS requirements](https://github.com/guilhem/rt-androidauto/blob/5f635af967484f706a03833b1abe08bb007a80d7/docs/tls-backends.md).
 
 ## License and origin
 
