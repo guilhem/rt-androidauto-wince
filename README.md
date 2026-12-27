@@ -49,6 +49,10 @@ make mips      # build/rtaa_wince.lib
 make au1300    # also build/rtaausb.dll for the Au1300 lab
 ```
 
+Requests carry up to 4,096 bytes. To use the Au1300 driver's full 16 KiB
+transfers, add `CFLAGS=-DRTAA_CE_CHUNK=16384u` and compile your application
+with the same definition. The driver rejects larger requests than its own limit.
+
 Link the transport library with your receiver, CE runtime and CoreDLL imports.
 Keep the port alive until the receiver closes the transport. With a fresh
 port and an exclusive handle already connected in accessory mode, use
@@ -57,7 +61,7 @@ owns the handle. On failure the caller still owns it. If receiver creation
 fails after opening, cancel and close the transport yourself.
 
 The library does not install a driver or supply entropy, a UTC clock or a
-complete runtime for TLS. See the [core TLS requirements](https://github.com/guilhem/rt-androidauto/blob/b022672791d803ebffd1f59a85801112bb5c36e8/docs/tls-backends.md).
+complete runtime for TLS. See the [core TLS requirements](https://github.com/guilhem/rt-androidauto/blob/429c3969c399aaed91ff4b79f786f1b3b55c1bde/docs/tls-backends.md).
 
 ## License and origin
 

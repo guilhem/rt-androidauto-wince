@@ -18,9 +18,10 @@ integer is a little-endian 32-bit value. There are no embedded pointers.
 | RTAA_CE_CANCEL | Empty | Empty |
 
 The timeout range is 1 through 2147483647 ms. The payload or requested read
-capacity is 1 through 4096 bytes per request. A result is a byte count or a
+capacity is 1 through `RTAA_CE_CHUNK` bytes per request, 4096 by default. A result is a byte count or a
 negative RTAA error. Return zero for an idle receiver poll. The receiver ends
-its session on a negative read. Use `rtaa_write_all` to continue short writes
+its session on a negative read. Return `RTAA_EDETACHED` when the device left the
+port, even if another one is already there. Use `rtaa_write_all` to continue short writes
 under a single deadline. Never replay a failed transfer automatically.
 
 Serialize data calls. A second thread may cancel a blocked call. Cancellation
@@ -36,6 +37,11 @@ running, idle Jungo host stack. It cannot determine whether other clients
 are using the bus. Run from RAM, remove external storage, allow the stock
 stack to settle and ensure exclusive use before takeover. Keep Jungo loaded.
 Do not use a hub, suspend the unit or start another USB client during a session.
+
+Before a session, `IOCTL_AAU_PORT` without input tells whether a root port has
+a device. It returns `AAU_PORT_ABSENT`, `AAU_PORT_PRESENT` or
+`AAU_PORT_UNAVAILABLE`. The last one means the controller is unclocked or a
+session holds it, so keep the previous state. The request only reads registers.
 
 1. With the stream driver registered and opened exclusively, issue
    `IOCTL_AAU_START` without input. Check both the Win32 result and the

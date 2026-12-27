@@ -592,6 +592,7 @@ int main(void)
     /* Unplugged during a read. */
     ph.attached = 0;
     CHECK(ehci_bulk(&h, 1, buf, 512, 0) == EHCI_GONE);
+    CHECK(ehci_unplugged(&h) && !ehci_present(&h));
     give_back();
     /* Late callers must not touch a controller that is no longer ours. */
     CHECK(ehci_bulk(&h, 1, buf, 512, 1000) == EHCI_GONE);
@@ -604,6 +605,11 @@ int main(void)
     start();
     CHECK(ehci_connect(&h, 5000) == EHCI_OK);
     CHECK(ph.start_seen == 0 && h.pid == 0x2D01);
+    CHECK(!ehci_unplugged(&h) && ehci_present(&h));
+    /* A replacement on the same port leaves the latched change behind. */
+    OP[17 + PHONE_PORT] |= 2;
+    CHECK(ehci_unplugged(&h) && ehci_present(&h));
+    OP[17 + PHONE_PORT] &= ~2u;
     queue_in(1);
     CHECK(ehci_bulk(&h, 1, buf, 512, 1000) == 1);
 
@@ -628,6 +634,7 @@ int main(void)
     /* No phone: connect times out. */
     memset(&ph, 0, sizeof ph);
     start();
+    CHECK(!ehci_present(&h) && !ehci_unplugged(&h));
     CHECK(ehci_connect(&h, 200) == EHCI_NODEV);
     give_back();
 

@@ -3,7 +3,7 @@ WARN = -std=c11 -Wall -Wextra -Wpedantic -Werror
 INCLUDES = -Iinclude -Icore/include
 BOARD = drivers/au1300
 MIPS = "$(CLANG_BIN)/clang" -target mipsel-pc-wince6.0-gnu -march=mips2 -Os \
-       -ffreestanding -fno-builtin -nostdlibinc $(WARN) $(INCLUDES) -isystem "$(CE_INCLUDE)"
+       -ffreestanding -fno-builtin -nostdlibinc $(WARN) $(CFLAGS) $(INCLUDES) -isystem "$(CE_INCLUDE)"
 
 .PHONY: check mips au1300
 check:

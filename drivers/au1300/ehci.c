@@ -55,6 +55,21 @@ static uint32_t physb(ehci *h, const uint8_t *p) { return h->mem_phys + (uint32_
 
 uint32_t ehci_portsc(ehci *h, int port) { return h->op[PORTSC0 + port]; }
 
+int ehci_present(ehci *h)
+{
+    volatile uint32_t *op = h->regs + (h->regs[0] & 0xFF) / 4;
+    int i, ports = (int)(h->regs[1] & 0xF);
+    for (i = 0; i < ports; i++)
+        if (op[PORTSC0 + i] & PS_CCS) return 1;
+    return 0;
+}
+
+/* port_reset clears the change bit, so finding it set means the port was empty since then. */
+int ehci_unplugged(ehci *h)
+{
+    return h->port >= 0 && (ehci_portsc(h, h->port) & (PS_CCS | PS_CSC)) != PS_CCS;
+}
+
 /* Waits until (reg & mask) == want; returns 0, or EHCI_TIMEOUT after about ms milliseconds. */
 static int wait_reg(ehci *h, int reg, uint32_t mask, uint32_t want, unsigned ms)
 {

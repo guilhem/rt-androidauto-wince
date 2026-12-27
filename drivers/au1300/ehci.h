@@ -53,5 +53,8 @@ int ehci_connect(ehci *h, unsigned timeout_ms);     /* wait for a phone, switch 
 int ehci_bulk(ehci *h, int in, uint8_t *buf, size_t len, unsigned timeout_ms);
 size_t ehci_last_in(ehci *h, uint8_t *buf, size_t len); /* the DMA buffer of the last bulk read as it is now */
 uint32_t ehci_portsc(ehci *h, int port);
+int ehci_present(ehci *h);  /* a device on any root port, also before ehci_start; reads only */
+/* The session's device has left its port. Still true once another device has taken its place. */
+int ehci_unplugged(ehci *h);
 
 #endif

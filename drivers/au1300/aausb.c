@@ -17,6 +17,7 @@
 static const char *const ident[6] = {
     "Android", "Android Auto", "Android Auto", "2.0.1", "https://github.com/", "HU-AAAAAA001"
 };
+_Static_assert(RTAA_CE_CHUNK <= EHCI_BULK_MAX, "one request is at most one bulk transfer");
 static ehci host;
 static void *dma;
 static CRITICAL_SECTION io;
@@ -133,6 +134,10 @@ static int transfer(int in, uint8_t *buf, size_t size, uint32_t timeout)
     int n = ehci_bulk(&host, in, buf, size, timeout);
     if (n >= 0)
         return n;
+    if (ehci_unplugged(&host)) {
+        connected = 0;
+        return RTAA_EDETACHED;
+    }
     if (host.broken)
         return RTAA_EIO;
     if (host.stop)
@@ -160,11 +165,19 @@ static void cancel(void *ctx)
 }
 static const rtaa_transport bulk = {NULL, read_bulk, write_bulk, NULL, cancel, NULL};
 
+/* The EHCI registers answer only while the host clocks run. */
+static int controller_ready(void)
+{
+    return (KSEG1(CTL_PHYS)[0x1C / 4] & HOST_CLOCKS) == HOST_CLOCKS &&
+           (host.regs[0] & 0xFFFF00FFu) == 0x01000010u;
+}
+
 static BOOL control(DWORD code, PBYTE in, DWORD in_len, PBYTE out, DWORD out_len, PDWORD got)
 {
     if (got)
         *got = 0;
-    if (code != IOCTL_AAU_START && code != IOCTL_AAU_CONNECT && code != IOCTL_AAU_STOP)
+    if (code != IOCTL_AAU_START && code != IOCTL_AAU_CONNECT && code != IOCTL_AAU_STOP &&
+        code != IOCTL_AAU_PORT)
         return rtaa_wince_ioctl(&bulk, code, in, in_len, out, out_len, got);
 
     int32_t result;
@@ -181,11 +194,13 @@ static BOOL control(DWORD code, PBYTE in, DWORD in_len, PBYTE out, DWORD out_len
         connected = result == EHCI_OK;
     } else if (in_len) {
         goto invalid;
+    } else if (code == IOCTL_AAU_PORT) {
+        result = host.taken || !controller_ready() ? AAU_PORT_UNAVAILABLE :
+                 ehci_present(&host) ? AAU_PORT_PRESENT : AAU_PORT_ABSENT;
     } else if (code == IOCTL_AAU_START) {
         if (host.taken)
             goto invalid;
-        if ((KSEG1(CTL_PHYS)[0x1C / 4] & HOST_CLOCKS) != HOST_CLOCKS ||
-            (host.regs[0] & 0xFFFF00FFu) != 0x01000010u)
+        if (!controller_ready())
             result = EHCI_NODEV;
         else {
             host.stop = 0;

@@ -10,7 +10,10 @@
 #define RTAA_CE_READ   CTL_CODE(FILE_DEVICE_UNKNOWN, 0x910, METHOD_BUFFERED, FILE_ANY_ACCESS)
 #define RTAA_CE_WRITE  CTL_CODE(FILE_DEVICE_UNKNOWN, 0x911, METHOD_BUFFERED, FILE_ANY_ACCESS)
 #define RTAA_CE_CANCEL CTL_CODE(FILE_DEVICE_UNKNOWN, 0x912, METHOD_BUFFERED, FILE_ANY_ACCESS)
+/* Largest payload of one request. Build the application and the driver with the same value. */
+#ifndef RTAA_CE_CHUNK
 #define RTAA_CE_CHUNK 4096u
+#endif
 
 typedef struct
 {
